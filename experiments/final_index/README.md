@@ -15,3 +15,13 @@ with `memguard2.sh` as a second guard; paths refer to the experiment server.
 | `param_sched.py` | appendix: one-group limit and pre-merge cap |
 | `setup_final2.sh`, `depth_patch.py`, `depth_final.py`, `depth_driver.py` | the depth experiment on the final index (from `depth_exp3`; ThreeStep times reused) |
 | `paper_final.py` (made by `mk_paper_final.py`), `e4.py`, `e5.py`, `sum67.py`, `twin_json.py`, `size_final.py`, `parts_final2.py`, `cmp3.py`, `ab3.sh` | summaries: Exp.1-5 numbers, Exp.6/7, figure data, sizes (the log counted once: 12 bytes per record subtracted from runs before commit 4e48a75), size by part, comparisons with the earlier indexes |
+
+## Full index of every variable with parents (2026-11-30)
+
+`../allvars.py` fits the mechanisms that the main experiment did not fit (phase fit) and indexes every mechanism of the
+SCM (phase build, 1,645 tree ensembles on 75 models), so that the index serves any outcome and any intervention.
+A mechanism is bound alone (`scm.binding_nodes`): compiling the mediators between its parents gave the same index but
+took hours on BAF and exceeded the box limit on MSLR. `sched_av6.py` runs the builds by the memory of the scope,
+`memguard3.sh` caps them at 1.5 TB (one-off). Summaries for the paper: `summarize_av.py allvars_direct` (Exp.3 size, build
+time, break-even), `av_parts.py` and `av_groups.py` (per ensemble and per group, from the cached indexes), `av_agg.py`,
+`av_abl.py` (ablation, reproduces the old 52x and 4.3 on the old set), `av_tex.py` (the LaTeX of Figures 13, 14, 17, 20, Table 7).

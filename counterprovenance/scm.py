@@ -180,6 +180,16 @@ def relevant_nodes(parents: dict[str, list[str]], treatments: Sequence[str], out
     return [n for n in topological(parents) if n in keep]
 
 
+def binding_nodes(parents: dict[str, list[str]], treatments: Sequence[str], outcome: str) -> list[str]:
+    """The tree ensembles that :func:`bind_scm` compiles: the outcome alone when the treatments are exactly its
+    parents, since no mediator can then change an input of the outcome (the index of a mechanism, over all its
+    parents), else the mediators and the outcome of :func:`relevant_nodes`.  Compiling the mediators between the
+    parents gives the same boxes, but takes hours on dense DAGs and can exceed ``max_boxes``."""
+    if set(treatments) == set(parents[outcome]):
+        return [outcome]
+    return relevant_nodes(parents, treatments, outcome)
+
+
 # ---------------------------------------------------------------------------
 # online evaluation through the DAG (baseline and reference)
 # ---------------------------------------------------------------------------
@@ -325,7 +335,7 @@ def _bind_scm_native(scm: FittedSCM, unit: dict[str, float], treatments: list[st
     d = len(treatments)
     axis = {name: a for a, name in enumerate(treatments)}
     meds: dict[str, native_compile.NativeMediator] = {}
-    for node in relevant_nodes(scm.parents, treatments, outcome):
+    for node in binding_nodes(scm.parents, treatments, outcome):
         ens = scm.ensembles[node]
         inputs = []
         for p in scm.parents[node]:
@@ -363,7 +373,7 @@ def bind_scm(scm: FittedSCM, unit: dict[str, float], treatments: Sequence[str], 
         return _bind_scm_native(scm, unit, treatments, outcome, max_boxes, threads)
     d = len(treatments)
     axis = {name: a for a, name in enumerate(treatments)}
-    order = relevant_nodes(scm.parents, treatments, outcome)
+    order = binding_nodes(scm.parents, treatments, outcome)
     meds: dict[str, _Mediator] = {}
     out_ens = scm.ensembles[outcome]
     for node in order:
